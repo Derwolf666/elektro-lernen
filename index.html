@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Elektro lernen">
+
+<title>Lern-App Elektro EEG11B</title>
+<meta name="claude:search" content="Eine Quiz-Lern-App fürs Handy zu Elektrotechnik-Grundlagen. Man beantwortet zufällige Multiple-Choice-Fragen mit Erklärung, sammelt Punkte und steigt in Stufen auf. Schlichtes dunkelgraues Design mit weißer Schrift. Themen sind Gesellenprüfung Teil 1 (GP1) mit Verteiler, Leitungen, Installationsschaltungen, Erstprüfung und Sicherheitsregeln sowie Grundlagenformeln, Netzsysteme TN, TT und IT, Schutzorgane, Prüfen nach VDE 0701/0702 und der Universalmotor. Ähnlich wie Quiz- und Lern-Apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b2b2b;--ink:#ffffff;--sup:#e6e6e6;--band:#1f1f1f;--acc:#ffffff;--ok:#d9d9d9;--mut:#a8a8a8;--card:#363636;--line:#4d4d4d;--hi:#4a4a4a}
+:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,select{font:inherit;min-height:44px;border-radius:8px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 16px 2px}
+.w{max-width:640px;margin:0 auto}
+header h1{font-size:32px}
+header p{margin:6px 0 12px;color:#bdbdbd;font-size:15px}
+.pts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#2b2b2b;border:1px solid #3d3d3d;border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.pts b{font-family:"Inter Tight",Inter,sans-serif;font-size:30px;color:#fff;font-variant-numeric:tabular-nums}
+.lv{flex:1;display:grid;gap:4px;font-size:14px;font-weight:600}
+.lb{height:4px;background:#444;border-radius:2px;overflow:hidden}.lb i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+.nx{font-weight:400;font-size:13px;color:#bdbdbd}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#1f1f1f;color:#fff;border:1px solid #555;font-weight:600;font-size:14px;padding:8px 16px;border-radius:6px;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+nav{display:flex;gap:6px}
+nav button{flex:1;border:0;background:transparent;color:#bdbdbd;border-radius:8px 12px 0 0;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select{flex:1;padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.prog{height:8px;background:var(--card);border-radius:8px;overflow:hidden;margin:4px 0 6px}
+.prog i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<header><div class="w">
+<h1>Elektro lernen</h1>
+<p>Fragen wie im Fachgespräch · Elektro-Grundlagen und GP1</p></div></header>
+
+<style>
+.card{position:relative;min-height:46vh;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;user-select:none}
+.card .tag{position:absolute;top:14px;left:20px;font-size:13px;color:var(--sup);font-weight:600}
+.card .q{font-family:"Inter Tight",Inter,sans-serif;font-size:24px;line-height:1.2}
+.card .a{display:none;margin-top:16px;padding-top:16px;border-top:2px solid var(--acc);font-size:17px;white-space:pre-line}
+.card.open .a{display:block}
+.card .hint{position:absolute;bottom:12px;right:18px;font-size:13px;color:var(--mut)}
+.card.open .hint{display:none}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.no{border:2px solid var(--acc);background:transparent;color:var(--acc);font-weight:600}
+.yes{border:0;background:var(--ok);color:#fff;font-weight:600}
+.ghost{border:1px solid var(--line);background:transparent;color:var(--ink)}
+.done{text-align:center;padding:40px 10px}
+.done h2{font-size:30px;margin-bottom:8px}
+</style>
+
+<style>
+.qq{font-family:"Inter Tight",Inter,sans-serif;font-size:22px;line-height:1.25;margin:12px 0 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.opt.r{border-color:#fff;background:#4a4a4a}.opt.r::after{content:"  ✓ richtig";font-size:13px;color:#fff}
+.opt.f{border-color:#777;border-style:dashed;color:#a8a8a8;text-decoration:line-through}.opt.f::after{content:"  ✕ deine Antwort";font-size:13px;text-decoration:none;display:inline-block}
+.exp{margin-top:12px;padding:12px 14px;border-left:4px solid var(--sup);background:var(--card);border-radius:0 12px 12px 0}
+.next{width:100%;margin-top:12px;border:0;background:#fff;color:#1f1f1f;font-weight:600}
+.give{width:100%;margin-top:22px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:16px 0}
+.res div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.res b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:26px;font-variant-numeric:tabular-nums}
+.wrong{margin-top:14px;display:grid;gap:8px}
+.wrong div{background:var(--card);border-left:3px solid #777;padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.score{font-size:52px;font-family:"Inter Tight",Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+</style>
+<main class="w" id="vQuiz">
+<div class="bar"><select id="qThema" aria-label="Thema"></select></div>
+<div class="small" id="qInfo"></div>
+<div id="qBox"></div>
+<button class="ghost give" id="qGive">Beenden</button>
+</main>
+
+<script>
+{
+const T=["Grundlagenformeln","Netzsysteme","Schutzorgane","VDE 0701/0702","Universalmotor","GP1 Verteiler & Stromkreise","GP1 Leitungen","GP1 Installationsschaltungen","GP1 Erstprüfung VDE 0100-600","GP1 Arbeitssicherheit","GP1 Fehlersuche","GP1 Messtechnik","GP1 Kunde & Dokumentation","GP1 Schütze & Motoren"];
+const K=[
+[0,"Ohmsches Gesetz","U = R · I\nR = U / I\nI = U / R"],
+[0,"Formeln für die elektrische Leistung P","P = U · I\nP = I² · R\nP = U² / R\nEinheit: Watt (W)"],
+[0,"Formel für die elektrische Arbeit W","W = P · t\nEinheit: Wh bzw. kWh"],
+[0,"Leiterwiderstand berechnen","R = l / (κ · A)\nl = Länge in m, A = Querschnitt in mm², κ Kupfer ≈ 56 m/(Ω·mm²)"],
+[0,"Reihenschaltung: was gilt?","R_ges = R1 + R2 + …\nU_ges = U1 + U2 + …\nDer Strom ist überall gleich."],
+[0,"Parallelschaltung: was gilt?","1/R_ges = 1/R1 + 1/R2 + …\nBei zwei Widerständen: R_ges = R1·R2 / (R1+R2)\nI_ges = I1 + I2, die Spannung ist überall gleich."],
+[0,"Wirkungsgrad η","η = P_ab / P_zu\nImmer kleiner als 1 (bzw. 100 %)."],
+[1,"Was bedeuten die Buchstaben bei TN, TT, IT?","1. Buchstabe: Erdung des Trafo-Sternpunkts (T = geerdet, I = isoliert).\n2. Buchstabe: Erdung der Körper (T = eigener Erder, N = über PE mit dem Sternpunkt verbunden)."],
+[1,"TN-System: wie fließt der Fehlerstrom?","Über den Schutzleiter PE zurück zum Trafo-Sternpunkt. Der Strom ist groß, deshalb kann die Überstrom-Schutzeinrichtung (LS/Sicherung) abschalten."],
+[1,"Abschaltbedingung im TN-System","Z_s · I_a ≤ U_0\nZ_s = Schleifenimpedanz, I_a = Abschaltstrom, U_0 = 230 V"],
+[1,"TT-System: Besonderheit","Die Körper haben einen eigenen Anlagenerder. Der Fehlerstrom fließt über die Erde zum Betriebserder und ist eher klein. Deshalb schützt meist ein RCD."],
+[1,"Abschaltbedingung TT-System mit RCD","R_A · I_Δn ≤ 50 V\nR_A = Erdungswiderstand, I_Δn = Bemessungsfehlerstrom"],
+[1,"IT-System: was passiert beim 1. Fehler?","Fast nichts: Weil der Sternpunkt isoliert ist, fließt kaum Strom. Eine Isolationsüberwachung meldet den Fehler, der Betrieb läuft weiter."],
+[1,"IT-System: Fehler an zwei Körpern","Es entsteht ein Kurzschluss zwischen zwei Außenleitern: L1 → 1. Körper → Schutzleiter/Erde → 2. Körper → L2. Jetzt muss die Schutzeinrichtung abschalten."],
+[2,"Wofür ist der LS-Schalter da?","Leitungsschutz bei Überlast und Kurzschluss."],
+[2,"LS-Charakteristik B und C","B: löst sofort bei 3 bis 5 × I_n aus (Haushalt).\nC: löst sofort bei 5 bis 10 × I_n aus (Motoren, hohe Einschaltströme)."],
+[2,"Wie funktioniert ein RCD (FI)?","Er vergleicht den hin- und den zurückfließenden Strom. Bei einer Differenz ≥ I_Δn löst er aus. Für den Personenschutz gilt I_Δn = 30 mA."],
+[2,"RCD Typ A vs. Typ B","Typ A: Wechsel- und pulsierende Gleichfehlerströme.\nTyp B: zusätzlich glatte Gleichfehlerströme (z. B. Wallbox, Wechselrichter, Frequenzumrichter).\nTyp AC: nur Wechselfehlerstrom."],
+[3,"VDE 0701 und 0702: Unterschied","0701: Prüfung nach Instandsetzung/Änderung eines Geräts.\n0702: Wiederholungsprüfung."],
+[3,"Reihenfolge der Geräteprüfung","1. Sichtprüfung\n2. Messen\n3. Funktionsprüfung\n4. Dokumentieren (Prüfprotokoll)"],
+[3,"Schutzklasse I","Schutz durch Schutzleiter am Gehäuse.\nMessen: Schutzleiterwiderstand, Isolationswiderstand, Schutzleiter- bzw. Ersatzableitstrom."],
+[3,"Schutzklasse II","Doppelte oder verstärkte Isolierung, kein Schutzleiter. Zeichen: Quadrat im Quadrat.\nMessen: Isolationswiderstand, Berührungsstrom an berührbaren leitfähigen Teilen."],
+[3,"Schutzklasse III","Betrieb mit Schutzkleinspannung (SELV/PELV). Zeichen: römische III in einer Raute."],
+[4,"Was ist ein Universalmotor?","Ein Reihenschlussmotor, bei dem Erregerwicklung und Anker in Reihe geschaltet sind. Er läuft mit Gleich- und mit Wechselspannung."],
+[4,"Universalmotor: Drehrichtung ändern","Entweder den Anker ODER die Erregerwicklung umpolen, nie beide. Am Klemmbrett die Brücke umsetzen."],
+[4,"Universalmotor: Eigenschaften","Großes Anzugsmoment, hohe Drehzahl, die Drehzahl hängt stark von der Last ab, im Leerlauf kann er durchgehen."],
+[4,"Universalmotor: Einsatz und Nachteile","Einsatz: Bohrmaschine, Staubsauger, Mixer, Winkelschleifer.\nNachteile: Kohlebürsten verschleißen, Bürstenfeuer verursacht Funkstörungen (deshalb Entstörkondensator)."],
+[5,"Betriebsmittelkennzeichnung im Verteiler","-Q = Schaltgerät (Hauptschalter, RCD)\n-F = Schutzeinrichtung (LS-Schalter, Sicherung)\n-X = Klemme, Steckdose\n-K = Relais, Schütz\n-P = Meldeleuchte, Messgerät\n-E = Leuchte"],
+[5,"Was steht in einer Verteilerliste?","Stromkreis-Nr., Betriebsmittel (z. B. -F3), Schutzorgan (z. B. B16A), Bezeichnung des Stromkreises (z. B. Licht Schlafen), Leitungstyp und Aderzahl × Querschnitt (z. B. NYM-J 3×1,5)."],
+[5,"Typische Absicherung im Wohnbereich","Licht und Steckdosen: 1,5 mm² mit B16A.\nElektroherd (Drehstrom): 5×2,5 mm² mit 3 × B16A.\nGenaue Werte hängen von der Verlegeart ab: im Tabellenbuch nachschlagen."],
+[5,"Wo ist ein RCD mit 30 mA Pflicht?","Für Steckdosen bis 32 A, die von Laien benutzt werden, für Endstromkreise außen bis 32 A und für alle Stromkreise im Bad.\nIn der Verteilerliste: -Q2/-Q3 30mA/25A."],
+[5,"Warum mehrere RCDs im Verteiler?","Damit bei einem Fehler nicht die ganze Wohnung dunkel wird. Licht und Steckdosen werden auf verschiedene RCDs verteilt."],
+[5,"Bad: Schutzbereiche","Bereich 0: in der Wanne/Dusche\nBereich 1: über der Wanne/Dusche bis 2,25 m\nBereich 2: 60 cm um Bereich 1\nIn Bereich 1 und 2 mindestens IPX4."],
+[5,"IP-Schutzart: was bedeuten die Ziffern?","1. Ziffer: Schutz gegen Fremdkörper und Berührung (0–6).\n2. Ziffer: Schutz gegen Wasser (0–9).\nBeispiel IP44: Schutz gegen Fremdkörper > 1 mm und gegen Spritzwasser."],
+[5,"Schutzpotentialausgleich","Verbindet Schutzleiter, Fundamenterder, Wasser- und Gasrohre und Metallteile an der Haupterdungsschiene. Hauptschutzpotentialausgleichsleiter mindestens 6 mm² Cu."],
+[6,"NYM-J 3×1,5 entschlüsseln","N = Normleitung\nY = PVC-Isolierung\nM = Mantelleitung\nJ = mit grün-gelbem Schutzleiter (O = ohne)\n3×1,5 = 3 Adern mit je 1,5 mm²"],
+[6,"H07V-K entschlüsseln","H = harmonisierte Bauart\n07 = 450/750 V\nV = PVC-Isolierung\nK = feindrähtig für feste Verlegung\n(U = eindrähtig, R = mehrdrähtig, F = feindrähtig flexibel)"],
+[6,"Aderfarben","L (Außenleiter): braun, schwarz, grau\nN (Neutralleiter): blau\nPE (Schutzleiter): grün-gelb"],
+[6,"Spannungsfall: Grenzwert und Formel (Wechselstrom)","Nach DIN 18015 max. 3 % vom Zähler bis zum Verbraucher.\nΔU = 2 · l · I · cos φ / (κ · A)"],
+[6,"Spannungsfall bei Drehstrom","ΔU = √3 · l · I · cos φ / (κ · A)"],
+[6,"Wovon hängt der zulässige Strom einer Leitung ab?","Querschnitt, Verlegeart (z. B. in der Wand, im Rohr, auf Putz), Häufung mehrerer Leitungen und Umgebungstemperatur. Werte und Umrechnungsfaktoren stehen im Tabellenbuch."],
+[7,"Ausschaltung","Ein Schalter schaltet eine Lampe (oder Lampengruppe) von einer Stelle."],
+[7,"Serienschaltung","Ein Serienschalter schaltet zwei Lampengruppen getrennt von einer Stelle (z. B. Kronleuchter)."],
+[7,"Wechselschaltung","Eine Lampe wird von zwei Stellen geschaltet. Man braucht zwei Wechselschalter, die über zwei korrespondierende Leiter verbunden sind."],
+[7,"Kreuzschaltung","Eine Lampe wird von drei oder mehr Stellen geschaltet: zwei Wechselschalter an den Enden, dazwischen beliebig viele Kreuzschalter."],
+[7,"Stromstoßschaltung","Beliebig viele Taster steuern einen Stromstoßschalter. Jeder Tastendruck schaltet die Lampe um (ein/aus). Spart Leitungen bei vielen Schaltstellen."],
+[7,"Treppenlichtzeitschaltung","Taster starten einen Treppenlichtzeitschalter. Das Licht geht nach einer eingestellten Zeit automatisch aus."],
+[8,"Erstprüfung nach VDE 0100-600: drei Teile","1. Besichtigen\n2. Erproben\n3. Messen\nDanach alles im Prüfprotokoll dokumentieren."],
+[8,"Was wird bei der Erstprüfung gemessen?","Durchgängigkeit der Schutzleiter und des Schutzpotentialausgleichs (Niederohmmessung), Isolationswiderstand, Schleifenimpedanz bzw. Abschaltbedingung, RCD-Prüfung, Drehfeld, ggf. Spannungsfall."],
+[8,"Isolationswiderstand: Messspannung und Grenzwert","Bei Anlagen bis 500 V: Messspannung 500 V DC, Grenzwert mindestens 1 MΩ.\nVor der Messung Verbraucher abklemmen."],
+[8,"RCD-Prüfung: was wird geprüft?","Auslösung bei I_Δn, Auslösezeit und Berührungsspannung (max. 50 V). Zusätzlich die Prüftaste betätigen."],
+[9,"Die 5 Sicherheitsregeln","1. Freischalten\n2. Gegen Wiedereinschalten sichern\n3. Spannungsfreiheit allpolig feststellen\n4. Erden und kurzschließen\n5. Benachbarte, unter Spannung stehende Teile abdecken oder abschranken"],
+[9,"Wer darf elektrische Anlagen errichten?","Elektrofachkräfte. Elektrotechnisch unterwiesene Personen dürfen nur festgelegte Tätigkeiten unter Leitung und Aufsicht einer Elektrofachkraft ausführen."],
+[9,"Gefährliche Körperströme","Schon ab etwa 30 mA durch den Körper kann es lebensgefährlich werden (Herzkammerflimmern). Deshalb lösen RCDs für den Personenschutz bei 30 mA aus."]
+];
+const Q=[
+[0,"Eine Kupferader ist 20 m lang und hat 1,5 mm² Querschnitt (κ = 56 m/(Ω·mm²)). Wie groß ist ihr Widerstand?",["0,238 Ω","0,476 Ω","2,38 Ω","0,024 Ω"],0,"R = l / (κ · A) = 20 / (56 · 1,5) = 0,238 Ω. 0,476 Ω wäre Hin- und Rückleiter zusammen."],
+[0,"Eine Leitung (Hin- und Rückleiter) ist 15 m lang, 2,5 mm² Cu (κ = 56). Wie groß ist der Widerstand der ganzen Schleife?",["0,107 Ω","0,214 Ω","0,428 Ω","2,14 Ω"],1,"Leiterlänge = 2 · 15 m = 30 m. R = 30 / (56 · 2,5) = 0,214 Ω."],
+[0,"Ein Wasserkocher hat 2 300 W bei 230 V. Wie groß ist sein Widerstand?",["10 Ω","23 Ω","0,1 Ω","529 Ω"],1,"R = U² / P = 230² / 2 300 = 52 900 / 2 300 = 23 Ω."],
+[0,"R1 = 12 Ω und R2 = 24 Ω liegen in Reihe an 36 V. Welche Spannung liegt an R2?",["12 V","18 V","24 V","36 V"],2,"R_ges = 36 Ω, I = 36 V / 36 Ω = 1 A, U2 = 24 Ω · 1 A = 24 V."],
+[0,"Drei Widerstände mit je 30 Ω sind parallel geschaltet. Wie groß ist R_ges?",["90 Ω","30 Ω","10 Ω","3,33 Ω"],2,"Bei n gleichen Widerständen parallel gilt R_ges = R / n = 30 Ω / 3 = 10 Ω."],
+[0,"Ein 2-kW-Heizlüfter läuft 30 Tage lang je 4 Stunden. Was kostet das bei 0,35 €/kWh?",["2,80 €","24,00 €","84,00 €","840,00 €"],2,"W = 2 kW · 4 h · 30 = 240 kWh. Kosten = 240 kWh · 0,35 €/kWh = 84 €."],
+[0,"Ein Motor gibt 1,5 kW ab und hat einen Wirkungsgrad von 75 %. Welche Leistung nimmt er auf?",["1,125 kW","1,5 kW","2 kW","2,25 kW"],2,"P_zu = P_ab / η = 1,5 kW / 0,75 = 2 kW."],
+[0,"Eine Leitung wird doppelt so lang, ihr Querschnitt halb so groß. Wie ändert sich der Widerstand?",["Er bleibt gleich","Er verdoppelt sich","Er vervierfacht sich","Er halbiert sich"],2,"R ~ l / A: doppelte Länge ×2 und halber Querschnitt ×2 ergibt ×4."],
+[0,"Eine Glühlampe hat 60 W an 230 V. Welcher Strom fließt?",["0,026 A","0,26 A","2,6 A","3,83 A"],1,"I = P / U = 60 W / 230 V = 0,26 A."],
+[1,"Was gilt im TN-C-S-System, nachdem der PEN in PE und N aufgeteilt wurde?",["PE und N dürfen danach nicht mehr verbunden werden","PE und N dürfen an jeder Steckdose gebrückt werden","Der N darf zusätzlich als Schutzleiter genutzt werden","Ab dort ist kein Schutzleiter mehr nötig"],0,"Nach der Aufteilung bleiben PE und N getrennt, sonst fließt Betriebsstrom über den Schutzleiter."],
+[1,"Welchen Mindestquerschnitt muss ein fest verlegter PEN-Leiter aus Kupfer haben?",["1,5 mm²","6 mm²","10 mm²","16 mm²"],2,"Ein PEN-Leiter aus Kupfer braucht mindestens 10 mm² (Aluminium 16 mm²)."],
+[1,"Ein B16-LS löst sofort spätestens beim 5-fachen Nennstrom aus. Wie groß darf Z_s im TN-System (U_0 = 230 V) höchstens sein?",["0,35 Ω","1,44 Ω","2,88 Ω","14,4 Ω"],2,"I_a = 5 · 16 A = 80 A. Z_s ≤ U_0 / I_a = 230 V / 80 A = 2,88 Ω."],
+[1,"Welche Abschaltzeit gilt im TN-System für Endstromkreise bis 32 A bei 230 V?",["0,2 s","0,4 s","1 s","5 s"],1,"TN: 0,4 s. Im TT-System gelten für diese Stromkreise 0,2 s, für Verteilerstromkreise im TN 5 s."],
+[1,"Welche Abschaltzeit gilt im TT-System für Endstromkreise bis 32 A bei 230 V?",["0,2 s","0,4 s","1 s","5 s"],0,"Im TT-System sind es 0,2 s, im TN-System 0,4 s."],
+[1,"TT-System mit RCD 30 mA: Wie groß darf der Erdungswiderstand R_A höchstens sein?",["50 Ω","166 Ω","1 667 Ω","1,67 Ω"],2,"R_A ≤ 50 V / I_Δn = 50 V / 0,03 A = 1 667 Ω."],
+[1,"TT-System mit RCD 300 mA: Wie groß darf R_A höchstens sein?",["16,7 Ω","166,7 Ω","1 667 Ω","300 Ω"],1,"R_A ≤ 50 V / 0,3 A = 166,7 Ω."],
+[1,"Wo wird das IT-System typischerweise eingesetzt?",["In normalen Wohnungen","In OP-Räumen und Anlagen, die beim ersten Fehler weiterlaufen müssen","Bei Freileitungen auf dem Land","Nur bei Gleichstromanlagen"],1,"Beim 1. Fehler wird nicht abgeschaltet, nur gemeldet. Das ist wichtig, wenn ein Ausfall gefährlich wäre."],
+[2,"In welchem Strombereich löst ein LS B16 unverzögert (magnetisch) aus?",["16–32 A","48–80 A","80–160 A","160–320 A"],1,"Charakteristik B: 3 bis 5 × I_n, also 48 bis 80 A."],
+[2,"In welchem Strombereich löst ein LS C16 unverzögert aus?",["48–80 A","80–160 A","160–320 A","16–48 A"],1,"Charakteristik C: 5 bis 10 × I_n, also 80 bis 160 A."],
+[2,"Welcher RCD-Typ ist vor einem Frequenzumrichter für Drehstrom nötig?",["Typ AC","Typ A","Typ B","Jeder Typ ist geeignet"],2,"Frequenzumrichter können glatte Gleichfehlerströme erzeugen. Die erkennt nur Typ B."],
+[2,"Wovor schützt ein RCD NICHT?",["Fehlerstrom gegen Erde","Gefährliche Körperströme","Überlast der Leitung","Brand durch Erdfehlerströme"],2,"Ein RCD misst nur die Differenz zwischen hin- und rückfließendem Strom. Für Überlast und Kurzschluss braucht man den LS."],
+[2,"In welchem Bereich muss ein RCD mit I_Δn = 30 mA auslösen?",["0–15 mA","15–30 mA","30–60 mA","genau bei 30 mA"],1,"Ein RCD muss zwischen 0,5 · I_Δn und I_Δn auslösen, hier also zwischen 15 und 30 mA."],
+[2,"Was bedeutet ein „S“ auf einem RCD?",["Sicherheitsgeprüft","Selektiv, also zeitverzögert","Schnellauslösend","Nur für Steckdosen"],1,"Ein selektiver RCD löst verzögert aus. So schaltet bei einem Fehler zuerst der nachgeschaltete RCD ab."],
+[3,"Welcher Grenzwert gilt nach VDE 0701-0702 für den Schutzleiterwiderstand einer Anschlussleitung bis 5 m?",["0,1 Ω","0,3 Ω","1 Ω","1 MΩ"],1,"Bis 5 m: 0,3 Ω, je weitere 7,5 m +0,1 Ω, höchstens 1 Ω."],
+[3,"Welchen Isolationswiderstand muss ein Gerät der Schutzklasse II mindestens haben?",["0,3 MΩ","1 MΩ","2 MΩ","10 MΩ"],2,"Schutzklasse II: mindestens 2 MΩ, Schutzklasse I: mindestens 1 MΩ."],
+[3,"Welchen Isolationswiderstand muss ein Gerät der Schutzklasse I (ohne Heizelemente) mindestens haben?",["0,3 MΩ","0,5 MΩ","1 MΩ","2 MΩ"],2,"Schutzklasse I: mindestens 1 MΩ. Mit eingeschalteten Heizelementen gilt 0,3 MΩ."],
+[3,"Welcher Grenzwert gilt für den Berührungsstrom bei Geräten der Schutzklasse II?",["0,05 mA","0,5 mA","3,5 mA","30 mA"],1,"Berührungsstrom: höchstens 0,5 mA. Der Schutzleiterstrom bei Schutzklasse I darf in der Regel bis 3,5 mA betragen."],
+[3,"Mit welcher Messspannung wird der Isolationswiderstand nach VDE 0701-0702 gemessen?",["230 V AC","250 V DC","500 V DC","1 000 V DC"],2,"Standard ist 500 V Gleichspannung (bei SELV/PELV 250 V)."],
+[3,"Was muss bei der Prüfung nach VDE 0701-0702 vor jeder Messung kommen?",["Funktionsprüfung","Sichtprüfung","Isolationsmessung","Protokoll unterschreiben"],1,"Viele Fehler wie beschädigte Leitungen sieht man schon bei der Sichtprüfung. Deshalb kommt sie zuerst."],
+[4,"Du polst beim Universalmotor Anker und Erregerwicklung gleichzeitig um. Was passiert?",["Die Drehrichtung ändert sich","Die Drehrichtung bleibt gleich","Der Motor bleibt stehen","Die Drehzahl verdoppelt sich"],1,"Feld und Ankerstrom drehen beide um, die Kraftrichtung bleibt gleich. Nur eines von beiden umpolen."],
+[4,"Was passiert, wenn ein Universalmotor ohne Last läuft?",["Er bleibt stehen","Die Drehzahl steigt stark an, er kann durchgehen","Die Drehzahl bleibt konstant","Er läuft rückwärts"],1,"Reihenschlussverhalten: ohne Last steigt die Drehzahl stark an."],
+[4,"Wozu dient der Kommutator (Stromwender)?",["Er erzeugt das Erregerfeld","Er polt den Ankerstrom bei jeder Drehung im richtigen Moment um","Er begrenzt den Anlaufstrom","Er entstört den Motor"],1,"Der Kommutator wendet den Strom in den Ankerspulen, damit das Drehmoment immer in dieselbe Richtung wirkt."],
+[4,"Wofür hat ein Universalmotor oft einen Kondensator?",["Zum Anlaufen","Zur Funkentstörung gegen Bürstenfeuer","Zur Drehrichtungsumkehr","Zur Blindstromkompensation"],1,"Am Kommutator entsteht Bürstenfeuer, das Funkstörungen verursacht. Der Entstörkondensator dämpft sie."],
+[5,"In der Verteilerliste steht „-Q2 30mA/25A“. Was ist -Q2?",["Ein LS-Schalter 25 A","Ein RCD mit 30 mA Fehlerstrom und 25 A Bemessungsstrom","Eine Klemmleiste","Ein Hauptschalter 30 A"],1,"-Q = Schaltgerät. 30 mA ist der Bemessungsfehlerstrom I_Δn, 25 A der Bemessungsstrom."],
+[5,"Bis zu welcher Höhe reicht Bereich 1 im Bad?",["2,00 m","2,25 m","2,50 m","bis zur Decke"],1,"Bereich 1 reicht bis 2,25 m über dem Fußboden."],
+[5,"Wie breit ist Bereich 2 im Bad neben Wanne oder Dusche?",["30 cm","60 cm","1 m","1,20 m"],1,"Bereich 2 ist 0,6 m breit, gemessen ab der Grenze von Bereich 1."],
+[5,"Was bedeutet die zweite Ziffer „4“ in IP44?",["Schutz gegen Strahlwasser","Schutz gegen Spritzwasser aus allen Richtungen","Schutz gegen Tropfwasser senkrecht","Staubdicht"],1,"2. Ziffer 4 = Spritzwasser allseitig. 5 wäre Strahlwasser, 1 senkrecht fallendes Tropfwasser."],
+[5,"Was bedeutet die erste Ziffer „4“ in IP44?",["Schutz gegen Fremdkörper ab 1 mm","Schutz gegen Fremdkörper ab 12,5 mm","Staubgeschützt","Kein Schutz"],0,"1. Ziffer 4 = Fremdkörper ≥ 1 mm (z. B. Draht). 2 wäre ≥ 12,5 mm (Finger), 5 staubgeschützt."],
+[5,"Wie viele LS-Schalter brauchst du für einen Drehstrom-Elektroherd mit 5×2,5 mm²?",["1 × B16","2 × B16","3 × B16 (gekoppelt)","1 × B32"],2,"Jeder der drei Außenleiter wird abgesichert, typisch mit 3 × B16 oder einem dreipoligen LS."],
+[5,"Welcher Mindestquerschnitt gilt für den Hauptschutzpotentialausgleichsleiter aus Kupfer?",["2,5 mm²","4 mm²","6 mm²","10 mm²"],2,"Mindestens 6 mm² Cu, höchstens wird 25 mm² Cu gefordert."],
+[6,"Was bedeutet das „F“ in H05VV-F?",["Feuchtraum","Feindrähtig, flexibel für bewegliche Leitungen","Fest verlegt","Flammwidrig"],1,"F = feindrähtig flexibel, z. B. für Geräteanschlussleitungen. K wäre feindrähtig für feste Verlegung."],
+[6,"Welche Nennspannung bedeutet „05“ in H05VV-F?",["50 V","300/500 V","450/750 V","500/1 000 V"],1,"05 = 300/500 V, 07 = 450/750 V."],
+[6,"Wechselstrom, l = 25 m, I = 16 A, cos φ = 1, NYM 1,5 mm² (κ = 56). Wie groß ist der Spannungsfall?",["0,95 V","4,76 V","9,52 V","16,5 V"],2,"ΔU = 2 · l · I · cos φ / (κ · A) = 2 · 25 · 16 / (56 · 1,5) = 9,52 V."],
+[6,"9,52 V Spannungsfall bei 230 V: Ist das nach DIN 18015 (max. 3 %) zulässig?",["Ja, es sind 2,1 %","Ja, es sind 3,0 %","Nein, es sind 4,1 %","Nein, es sind 9,5 %"],2,"9,52 V / 230 V = 4,1 %. Das ist mehr als 3 %, also größeren Querschnitt nehmen."],
+[6,"Welcher Faktor steht beim Spannungsfall für Drehstrom statt der 2?",["3","√2","√3","1"],2,"Drehstrom: ΔU = √3 · l · I · cos φ / (κ · A)."],
+[6,"Welche Farben haben L1, L2 und L3?",["braun, schwarz, grau","schwarz, blau, braun","rot, gelb, blau","braun, blau, grün-gelb"],0,"L1 braun, L2 schwarz, L3 grau. Blau ist N, grün-gelb PE."],
+[7,"Wie viele Kreuzschalter brauchst du für 5 Schaltstellen?",["1","2","3","5"],2,"An den beiden Enden sitzen Wechselschalter, dazwischen 5 − 2 = 3 Kreuzschalter."],
+[7,"Wie viele korrespondierende Leiter verbinden zwei Wechselschalter?",["1","2","3","4"],1,"Zwei korrespondierende Leiter, dazu kommen der Außenleiter zum ersten und der Lampendraht vom zweiten Schalter."],
+[7,"Wie viele Anschlussklemmen hat ein Kreuzschalter?",["2","3","4","5"],2,"Ein Kreuzschalter hat 4 Klemmen: zwei korrespondierende Leiter rein, zwei raus."],
+[7,"Wie werden bei einer Stromstoßschaltung die Taster geschaltet?",["In Reihe","Parallel","Als Wechselschaltung","Über einen Kreuzschalter"],1,"Alle Taster liegen parallel und geben jeweils einen Impuls auf die Spule des Stromstoßschalters."],
+[7,"Wie viele Lampengruppen schaltet ein Serienschalter getrennt?",["1","2","3","beliebig viele"],1,"Ein Serienschalter hat zwei Wippen für zwei Lampengruppen."],
+[8,"Welche Werte gelten bei der Isolationsmessung für SELV- und PELV-Stromkreise?",["500 V, ≥ 1 MΩ","250 V, ≥ 0,5 MΩ","1 000 V, ≥ 1 MΩ","250 V, ≥ 1 MΩ"],1,"SELV/PELV: Messspannung 250 V DC, mindestens 0,5 MΩ. Bis 500 V: 500 V DC, mindestens 1 MΩ."],
+[8,"Welchen Messstrom braucht die Niederohmmessung des Schutzleiters mindestens?",["10 mA","30 mA","200 mA","10 A"],2,"Die Durchgängigkeit wird mit mindestens 200 mA gemessen."],
+[8,"Wie lange darf ein RCD (allgemeiner Typ) bei I_Δn höchstens zum Auslösen brauchen?",["40 ms","100 ms","300 ms","5 s"],2,"Bei I_Δn höchstens 300 ms, bei 5 · I_Δn höchstens 40 ms."],
+[8,"Welche Messung kommt bei der Erstprüfung vor der Isolationsmessung?",["RCD-Prüfung","Schleifenimpedanz","Durchgängigkeit des Schutzleiters","Drehfeld"],2,"Erst prüft man spannungsfrei den Schutzleiter, dann die Isolation, erst danach wird unter Spannung gemessen."],
+[8,"Was muss vor der Isolationsmessung gemacht werden?",["Alle Verbraucher einschalten","Verbraucher abklemmen und Anlage freischalten","RCD überbrücken","Spannung zuschalten"],1,"Angeschlossene Geräte verfälschen die Messung und können durch 500 V beschädigt werden."],
+[8,"Welche Drehrichtung muss das Drehfeld an CEE-Steckdosen haben?",["Linksdrehfeld","Rechtsdrehfeld","egal","kein Drehfeld"],1,"An Drehstromsteckdosen ist ein Rechtsdrehfeld gefordert."],
+[9,"Was ist die 3. Sicherheitsregel?",["Freischalten","Gegen Wiedereinschalten sichern","Spannungsfreiheit allpolig feststellen","Erden und kurzschließen"],2,"1. Freischalten, 2. Sichern, 3. Spannungsfreiheit feststellen, 4. Erden und kurzschließen, 5. Abdecken/Abschranken."],
+[9,"Was ist die 4. Sicherheitsregel?",["Abdecken","Erden und kurzschließen","Freischalten","Spannungsfreiheit feststellen"],1,"Erst erden, dann kurzschließen. In Niederspannungsanlagen kann das unter Umständen entfallen."],
+[9,"Womit stellst du die Spannungsfreiheit fest?",["Mit einem einpoligen Spannungsprüfer (Lügenstift)","Mit einem zweipoligen Spannungsprüfer","Mit einem Isolationsmessgerät","Durch Anfassen mit Handschuh"],1,"Allpolig mit einem zweipoligen Spannungsprüfer, vorher und nachher auf Funktion testen."],
+[9,"Ab etwa welchem Körperstrom (50 Hz) besteht Gefahr von Herzkammerflimmern?",["0,5 mA","5 mA","30 mA","1 A"],2,"Ab etwa 30 mA wird es lebensgefährlich, deshalb lösen RCDs für den Personenschutz bei 30 mA aus."],
+[0,"Erklären Sie, warum bei einer längeren Leitung der Spannungsfall steigt.",["Weil der Leiterwiderstand mit der Länge steigt","Weil der Strom mit der Länge steigt","Weil die Netzspannung am Ende sinkt","Weil der Querschnitt kleiner wird"],0,"R = l / (κ · A): Mehr Länge bedeutet mehr Widerstand und damit mehr ΔU = I · R."],
+[0,"Die Spannung bleibt gleich, der Widerstand verdoppelt sich. Was passiert mit dem Strom?",["Er verdoppelt sich","Er halbiert sich","Er bleibt gleich","Er vervierfacht sich"],1,"I = U / R: doppeltes R ergibt halben Strom."],
+[0,"Warum wird eine zu dünne Leitung warm?",["Ihr Widerstand ist größer, P = I² · R wird in Wärme umgesetzt","Die Spannung ist höher","Der Strom fließt langsamer","Die Isolierung leitet Strom"],0,"Je kleiner der Querschnitt, desto größer R und desto mehr Verlustleistung I² · R."],
+[0,"Ein Kunde fragt, was 1 kWh ist. Wie erklären Sie es?",["1 000 W eine Stunde lang","1 W tausend Sekunden lang","1 000 V mal 1 A","100 W zehn Minuten lang"],0,"1 kWh = 1 000 W · 1 h, z. B. ein 100-W-Gerät 10 Stunden lang."],
+[0,"Ein Drehstromverbraucher nimmt bei 400 V je Außenleiter 10 A auf (cos φ = 1). Welche Leistung hat er?",["4 kW","6,93 kW","12 kW","2,3 kW"],1,"P = √3 · U · I · cos φ = 1,73 · 400 V · 10 A = 6 928 W ≈ 6,93 kW."],
+[0,"Welche Spannung messen Sie im 230/400-V-Netz zwischen zwei Außenleitern?",["230 V","400 V","690 V","115 V"],1,"Außenleiter–Außenleiter = 400 V, Außenleiter–N = 230 V."],
+[0,"Warum ist der cos φ bei einem Motor kleiner als 1?",["Weil die Wicklungen induktiv sind und Blindleistung brauchen","Weil der Motor Gleichstrom braucht","Weil die Spannung zu hoch ist","Weil Motoren keine Wirkleistung aufnehmen"],0,"Die Wicklungen bauen ein Magnetfeld auf. Dafür wird Blindleistung gebraucht, Strom und Spannung sind verschoben."],
+[0,"In welcher Einheit wird die Scheinleistung S angegeben?",["W","var","VA","kWh"],2,"Scheinleistung in VA, Wirkleistung in W, Blindleistung in var."],
+[0,"Was passiert mit dem Widerstand von Kupfer, wenn es warm wird?",["Er sinkt","Er steigt","Er bleibt gleich","Er wird null"],1,"Metalle sind Kaltleiter: Mit steigender Temperatur steigt der Widerstand."],
+[0,"Welche Frequenz hat das öffentliche Netz in Deutschland?",["16,7 Hz","50 Hz","60 Hz","400 Hz"],1,"50 Hz. 60 Hz gibt es z. B. in den USA, 16,7 Hz bei der Bahn."],
+[0,"Eine Netzspannung hat 230 V Effektivwert. Wie groß ist ihr Scheitelwert?",["230 V","325 V","400 V","163 V"],1,"Û = U · √2 = 230 V · 1,414 ≈ 325 V."],
+[0,"Zwei Heizwiderstände mit je 1 000 W bei 230 V werden in Reihe an 230 V angeschlossen. Welche Gesamtleistung ergibt sich?",["2 000 W","1 000 W","500 W","250 W"],2,"Jeder hat R = 52,9 Ω, zusammen 105,8 Ω. P = 230² / 105,8 = 500 W."],
+[1,"Welches Netzsystem finden Sie in den meisten deutschen Wohngebäuden?",["TN-C","TN-C-S","TT","IT"],1,"Meist kommt der PEN vom Netzbetreiber und wird im Gebäude in PE und N aufgeteilt."],
+[1,"Was bedeutet das „S“ in TN-S?",["N und PE sind im ganzen System getrennt geführt","Der Sternpunkt ist isoliert","Es ist ein Sondernetz","Es gibt keinen Neutralleiter"],0,"S = separat: Neutral- und Schutzleiter sind getrennte Leiter."],
+[1,"Warum kann im TN-C-System hinter dem PEN kein RCD für den Fehlerschutz arbeiten?",["Weil der Fehlerstrom über den PEN wieder durch den RCD zurückfließt","Weil RCDs nur im IT-System funktionieren","Weil der PEN zu dünn ist","Weil die Spannung zu hoch ist"],0,"Der Fehlerstrom fließt über den PEN zurück durch den Wandler. Dann entsteht keine Stromdifferenz."],
+[1,"Wo wird der PEN im Wohnhaus meist in PE und N aufgeteilt?",["In jeder Steckdose","Am Hausanschluss bzw. im Zählerschrank","Erst in der Unterverteilung jedes Raumes","Gar nicht"],1,"Die Aufteilung erfolgt am Hausanschluss oder im Zählerschrank, danach bleiben PE und N getrennt."],
+[1,"Was ist der Betriebserder?",["Die Erdung des Trafo-Sternpunkts","Die Erdung des Gerätegehäuses","Der Blitzableiter","Die Wasserleitung"],0,"Der Betriebserder erdet den Sternpunkt beim Netzbetreiber, der Anlagenerder die Körper beim Kunden."],
+[1,"Welche Aufgabe hat der Fundamenterder?",["Er erdet das Gebäude und ist Basis für den Schutzpotentialausgleich","Er schützt vor Überlast","Er ersetzt den Neutralleiter","Er dient nur dem Blitzschutz"],0,"Der Fundamenterder ist mit der Haupterdungsschiene verbunden. Dort wird der Schutzpotentialausgleich angeschlossen."],
+[1,"Wozu dient die Isolationsüberwachungseinrichtung im IT-System?",["Sie meldet den ersten Isolationsfehler","Sie schaltet sofort ab","Sie misst den Verbrauch","Sie ersetzt den RCD"],0,"Sie meldet den 1. Fehler, damit er behoben wird, bevor ein 2. Fehler zur Abschaltung führt."],
+[1,"Ein Kunde hat ein TT-System. Was ist für den Fehlerschutz in der Praxis meist unverzichtbar?",["Ein RCD","Ein größerer LS","Ein PEN-Leiter","Eine Isolationsüberwachung"],0,"Der Erdfehlerstrom ist meist zu klein für den LS. Der RCD schaltet schon bei wenigen mA ab."],
+[2,"Was steht in dem kleinen Kästchen „6000“ auf einem LS-Schalter?",["Bemessungsschaltvermögen 6 kA","Lebensdauer 6 000 Schaltungen","Auslösestrom 6 000 mA","Prüfspannung 6 000 V"],0,"Der LS kann Kurzschlussströme bis 6 000 A sicher abschalten."],
+[2,"Warum soll der Kunde die Prüftaste am RCD regelmäßig drücken?",["Damit die Mechanik gängig bleibt und die Auslösung geprüft wird","Damit sich der RCD entlädt","Um Strom zu sparen","Um den Schutzleiter zu messen"],0,"Ohne Betätigung kann die Mechanik verkleben. Die Prüftaste prüft die Auslösefunktion."],
+[2,"Was prüft die Prüftaste am RCD NICHT?",["Ob der RCD mechanisch auslöst","Die Auslösezeit und den Schutzleiter","Ob der RCD überhaupt funktioniert","Ob die Kontakte öffnen"],1,"Auslösezeit, Auslösestrom und Schutzleiter werden nur mit dem Messgerät geprüft."],
+[2,"Wo wird ein Überspannungsschutz Typ 2 meist eingebaut?",["Direkt in der Steckdose","In der Haupt- oder Unterverteilung","Im Hausanschlusskasten des Netzbetreibers","Im Gerät"],1,"Typ 1 = Blitzstromableiter am Gebäudeeintritt, Typ 2 = in der Verteilung, Typ 3 = Geräteschutz nahe am Verbraucher."],
+[2,"Was erkennt eine Brandschutzschalter-Einrichtung (AFDD)?",["Fehlerströme gegen Erde","Gefährliche Störlichtbögen, z. B. an beschädigten Leitungen","Überspannung","Drehfeldfehler"],1,"Ein AFDD erkennt serielle und parallele Störlichtbögen, die einen Brand auslösen können."],
+[2,"Wofür steht die Betriebsklasse gG bei Schmelzsicherungen?",["Ganzbereichsschutz für Kabel und Leitungen","Nur Kurzschlussschutz für Halbleiter","Geräteschutz für Glühlampen","Generatorschutz"],0,"gG = Ganzbereichssicherung, schützt Leitungen bei Überlast und Kurzschluss."],
+[2,"Was versteht man unter Selektivität?",["Nur die Schutzeinrichtung direkt vor dem Fehler löst aus","Alle Schutzeinrichtungen lösen gleichzeitig aus","Der RCD löst vor dem LS aus","Man wählt den kleinsten LS"],0,"So bleibt bei einem Fehler nur der betroffene Stromkreis aus, nicht die ganze Anlage."],
+[2,"Warum wählt man bei Motoren oft einen LS mit C-Charakteristik?",["Wegen der hohen Anlaufströme","Weil Motoren weniger Strom brauchen","Weil B-LS teurer sind","Weil C-LS schneller auslösen"],0,"Der Anlaufstrom kann ein Vielfaches des Nennstroms sein. Ein B-LS würde dabei auslösen."],
+[2,"Was schützt ein Motorschutzschalter zusätzlich zum Kurzschlussschutz?",["Den Motor vor Überlast","Personen vor Fehlerstrom","Die Anlage vor Blitz","Die Leitung vor Spannungsfall"],0,"Der Bimetallauslöser wird auf den Motornennstrom eingestellt und schützt die Wicklung vor Überlast."],
+[2,"Sie sichern eine 1,5-mm²-Leitung mit einem B32 ab. Welche Gefahr besteht?",["Keine, größer ist sicherer","Die Leitung kann überlastet werden und einen Brand verursachen","Der LS löst zu oft aus","Der RCD funktioniert nicht mehr"],1,"Der LS muss zur Strombelastbarkeit der Leitung passen, sonst schützt er sie nicht."],
+[2,"Welche Aufgabe hat der selektive Hauptleitungsschutzschalter (SLS) im Zählerschrank?",["Er schützt die Hauptleitung und ist selektiv zu den nachgeschalteten LS","Er ersetzt den RCD","Er misst den Verbrauch","Er schützt vor Blitz"],0,"Der SLS löst bei Fehlern in Endstromkreisen nicht aus, sodass nur der betroffene LS abschaltet."],
+[3,"Welchen Vorteil hat die Ersatzableitstrommessung?",["Das Gerät wird dabei nicht mit Netzspannung betrieben","Sie ist genauer als jede andere Messung","Sie prüft auch die Funktion","Sie braucht kein Messgerät"],0,"Man misst mit Ersatzspannung zwischen aktiven Leitern und PE bzw. berührbaren Teilen, ohne das Gerät einzuschalten."],
+[3,"Worauf achten Sie bei der Sichtprüfung eines Geräts?",["Gehäuse, Leitung, Knickschutz, Zugentlastung und Stecker","Nur auf die Farbe","Nur auf das Typenschild","Auf den Stromverbrauch"],0,"Beschädigte Gehäuse, Isolierung oder fehlende Zugentlastung sieht man ohne Messung."],
+[3,"Zwischen welchen Punkten messen Sie den Schutzleiterwiderstand eines Geräts?",["Zwischen Schutzkontakt am Stecker und berührbaren leitfähigen Teilen","Zwischen L und N am Stecker","Zwischen zwei Steckerstiften","Zwischen Gehäuse und Erde der Werkstatt"],0,"Es wird die Verbindung vom PE-Kontakt bis zum Gehäuse geprüft."],
+[3,"Warum bewegen Sie bei der Schutzleitermessung die Anschlussleitung?",["Um Aderbrüche und Wackelkontakte zu finden","Damit die Leitung abkühlt","Weil das Messgerät es verlangt","Um die Isolation zu prüfen"],0,"Ein angebrochener Schutzleiter zeigt sich oft erst beim Bewegen durch schwankende Werte."],
+[3,"Ein Gerät besteht die Prüfung nicht. Was tun Sie?",["Kennzeichnen, aus dem Verkehr ziehen und den Betreiber informieren","Einfach weiter benutzen lassen","Prüfplakette trotzdem aufkleben","Den Fehler ins nächste Jahr verschieben"],0,"Ein defektes Gerät darf nicht mehr benutzt werden, bis es repariert und erneut geprüft ist."],
+[3,"Wer legt die Prüffristen für ortsveränderliche Geräte im Betrieb fest?",["Der Arbeitgeber bzw. Betreiber über die Gefährdungsbeurteilung","Der Gerätehersteller","Der Netzbetreiber","Die Krankenkasse"],0,"Grundlage ist die Gefährdungsbeurteilung. DGUV Vorschrift 3 nennt Richtwerte."],
+[3,"Welche Unfallverhütungsvorschrift regelt die Prüfung elektrischer Anlagen und Betriebsmittel im Betrieb?",["DGUV Vorschrift 3","DIN 18015","VDE 0100-701","TAB"],0,"DGUV Vorschrift 3 „Elektrische Anlagen und Betriebsmittel“."],
+[3,"Wozu dient das Prüfprotokoll?",["Als Nachweis, dass und wie geprüft wurde","Als Rechnung","Als Bedienungsanleitung","Es ist freiwillig und ohne Bedeutung"],0,"Im Schadensfall belegt das Protokoll, dass ordnungsgemäß geprüft wurde."],
+[4,"Woran erkennen Sie verschlissene Kohlebürsten?",["Starkes Bürstenfeuer und nachlassende Leistung","Der Motor wird leiser","Der Motor läuft schneller","Die Sicherung löst aus"],0,"Abgenutzte Kohlen haben schlechten Kontakt: Es funkt stark, der Motor ruckelt oder bleibt stehen."],
+[4,"Warum wird der Universalmotor gern in Bohrmaschinen eingesetzt?",["Hohes Anzugsmoment bei kleinem Gewicht","Er braucht keine Wartung","Er hat eine konstante Drehzahl","Er läuft nur mit Drehstrom"],0,"Er ist klein, leicht und hat viel Kraft beim Anlaufen."],
+[4,"Wie wird die Drehzahl einer Bohrmaschine meist gesteuert?",["Mit einem Phasenanschnitt-Steller","Mit einem Vorwiderstand im Stecker","Durch Umpolen","Mit einem Frequenzumrichter"],0,"Der Phasenanschnitt verringert die wirksame Spannung und damit die Drehzahl."],
+[5,"Wie ordnen Sie die Stromkreise im Verteiler sinnvoll an?",["Nach RCD-Gruppen, übersichtlich und beschriftet","Zufällig","Alle hinter einen RCD","Nach Kabelfarbe"],0,"Gruppen hinter den jeweiligen RCDs, klar beschriftet, damit Kunde und Fachkraft sich zurechtfinden."],
+[5,"Warum muss ein Verteiler beschriftet sein?",["Damit jeder Stromkreis eindeutig zugeordnet werden kann","Nur aus optischen Gründen","Damit der Kunde den Preis sieht","Das ist nicht nötig"],0,"Bei Störungen und Arbeiten muss klar sein, welcher LS welchen Raum oder Verbraucher versorgt."],
+[5,"Was ist im Bad-Bereich 0 an elektrischen Betriebsmitteln erlaubt?",["Normale Steckdosen","Nur dafür vorgesehene Betriebsmittel mit SELV bis 12 V AC","Alle Geräte mit IP20","Lichtschalter"],1,"Bereich 0 ist das Innere von Wanne oder Duschtasse: nur SELV bis 12 V AC bzw. 30 V DC."],
+[5,"Ab wo dürfen Sie im Bad eine normale Schutzkontaktsteckdose setzen?",["In Bereich 1","In Bereich 2","Außerhalb von Bereich 2","Überall mit RCD"],2,"Normale Steckdosen sind in den Bereichen 0, 1 und 2 nicht zulässig."],
+[5,"Welche Schutzart ist in einem Bad-Bereich gefordert, der mit Strahlwasser gereinigt wird (z. B. öffentliche Dusche)?",["IPX4","IPX5","IP20","IPX1"],1,"Bei Strahlwasser zur Reinigung mindestens IPX5, sonst IPX4."],
+[5,"Was ist die Hauptleitung?",["Die Leitung vom Hausanschlusskasten zum Zählerplatz","Die Leitung vom Verteiler zur Steckdose","Der Schutzleiter","Die Leitung zum Herd"],0,"Hauptleitung = Verbindung zwischen Hausanschluss und Zähleranlage."],
+[5,"Welche Aufgabe hat der Hausanschlusskasten?",["Übergabestelle vom Netzbetreiber mit den Hausanschlusssicherungen","Verteilung auf die Räume","Messung des Verbrauchs","Überspannungsschutz Typ 3"],0,"Hier endet das Netz des Netzbetreibers. Die Hausanschlusssicherungen schützen die Hauptleitung."],
+[5,"Was bedeutet IP20 bei einem Verteilereinbaugerät?",["Fingersicher, kein Wasserschutz","Staubdicht und wasserdicht","Spritzwassergeschützt","Strahlwassergeschützt"],0,"1. Ziffer 2 = Schutz gegen Fremdkörper ≥ 12,5 mm (Finger), 2. Ziffer 0 = kein Wasserschutz."],
+[5,"Wozu dient eine Phasenschiene (Sammelschiene) im Verteiler?",["Sie verbindet die Außenleiter mehrerer Reiheneinbaugeräte","Sie ist der Schutzleiter","Sie misst den Strom","Sie ersetzt den RCD"],0,"So muss nicht jedes Gerät einzeln verdrahtet werden."],
+[5,"Warum wird ein Elektroherd auf drei Außenleiter verteilt?",["Um die Leistung aufzuteilen und das Netz gleichmäßig zu belasten","Weil er 400 V pro Kochplatte braucht","Damit er schneller heizt","Weil er sonst nicht abschaltet"],0,"Die Kochfelder werden auf L1, L2 und L3 verteilt, so bleibt der Strom je Leiter kleiner."],
+[5,"Ein Kunde möchte eine Außensteckdose im Garten. Was ist Pflicht?",["RCD 30 mA und passende IP-Schutzart","Nur ein B16-LS","Eine Steckdose mit IP20","Nichts Besonderes"],0,"Außenstromkreise bis 32 A brauchen einen RCD 30 mA, die Steckdose muss für außen geeignet sein (mindestens IPX4)."],
+[5,"Warum sollen Licht und Steckdosen eines Raumes möglichst auf verschiedene RCDs?",["Damit bei einem Fehler im Steckdosenkreis das Licht anbleibt","Weil es billiger ist","Weil RCDs nur einen Stromkreis können","Damit der Zähler richtig misst"],0,"Löst ein RCD aus, steht man nicht im Dunkeln und kann den Fehler suchen."],
+[6,"Warum verlegen Sie für Steckdosenstromkreise oft 2,5 mm²?",["Weniger Spannungsfall und mehr Reserve bei langen Leitungen oder Häufung","Weil 1,5 mm² verboten ist","Weil es billiger ist","Weil es leichter zu biegen ist"],0,"Bei langen Wegen oder vielen Leitungen nebeneinander reicht 1,5 mm² oft nicht."],
+[6,"Welche Leitung bzw. welches Kabel verlegen Sie direkt im Erdreich?",["NYM-J","NYY-J","H07V-K","H05VV-F"],1,"NYY ist ein Kabel für Erdverlegung. NYM ist nur für trockene, feuchte und nasse Räume über der Erde."],
+[6,"Welcher Mindestquerschnitt gilt für fest verlegte Kupferleitungen in Energiestromkreisen?",["0,75 mm²","1 mm²","1,5 mm²","2,5 mm²"],2,"Fest verlegte Energieleitungen aus Kupfer mindestens 1,5 mm²."],
+[6,"Wo liegt die obere waagerechte Installationszone (Vorzugsmaß)?",["15 cm unter der Decke","30 cm unter der Decke","50 cm unter der Decke","Direkt an der Decke"],1,"Nach DIN 18015-3 liegt sie 30 cm unter der Decke, die untere 30 cm über dem Fußboden."],
+[6,"Welches Vorzugsmaß hat die senkrechte Installationszone neben Türen und Fenstern?",["5 cm","15 cm","30 cm","50 cm"],1,"Die senkrechte Zone ist 20 cm breit, das Vorzugsmaß liegt 15 cm neben der Rohbaukante."],
+[6,"Warum werden Leitungen in Installationszonen verlegt?",["Damit man später beim Bohren keine Leitung trifft","Damit sie kürzer sind","Weil es schöner aussieht","Damit sie kühler bleiben"],0,"Wer die Zonen kennt, weiß, wo Leitungen liegen können."],
+[6,"Was bedeutet Häufung bei Leitungen?",["Mehrere belastete Leitungen nebeneinander erwärmen sich gegenseitig","Viele Adern in einer Leitung","Eine sehr lange Leitung","Leitungen im Erdreich"],0,"Bei Häufung sinkt die zulässige Strombelastbarkeit, man rechnet mit Reduktionsfaktoren."],
+[6,"Was bedeutet das „G“ in H05VV-F 3G1,5?",["Mit grün-gelber Schutzleiterader","Gummiisolierung","Geschirmt","Gleichstromleitung"],0,"G = mit grün-gelber Ader, X = ohne."],
+[6,"Was bedeutet NYM-O?",["Mantelleitung ohne grün-gelbe Ader","Mantelleitung für außen","Ölbeständige Leitung","Leitung ohne Mantel"],0,"O = ohne Schutzleiterader, J = mit Schutzleiterader."],
+[6,"Was unterscheidet ein Kabel von einer Leitung?",["Kabel sind für höhere Beanspruchung, z. B. Erdverlegung, ausgelegt","Kabel haben immer nur eine Ader","Leitungen sind immer dicker","Es gibt keinen Unterschied"],0,"Kabel wie NYY halten Erdverlegung und mechanische Belastung aus, Leitungen wie NYM nicht."],
+[6,"Sie schließen einen Herd mit beweglicher Leitung an. Welche Leitung ist geeignet?",["H05VV-F 5G2,5","NYM-J 3×1,5","H07V-U 1×2,5","NYY-J 5×2,5"],0,"Für den Geräteanschluss braucht man eine flexible Leitung mit 5 Adern."],
+[7,"Ein Kunde möchte das Flurlicht von vier Stellen schalten. Welche Schaltungen kommen in Frage?",["Kreuzschaltung oder Stromstoßschaltung","Nur Serienschaltung","Nur Ausschaltung","Wechselschaltung mit vier Wechselschaltern"],0,"Kreuzschaltung: 2 Wechsel- und 2 Kreuzschalter. Oder 4 Taster mit Stromstoßschalter."],
+[7,"Welchen Vorteil hat die Stromstoßschaltung gegenüber der Kreuzschaltung?",["Weniger Leitungen, Taster lassen sich einfach ergänzen","Sie braucht keinen Neutralleiter","Sie ist immer billiger","Sie funktioniert ohne Strom"],0,"Taster werden einfach parallel geschaltet, die Leitungen zwischen ihnen sind einfacher."],
+[7,"Welcher Leiter wird bei einer Ausschaltung geschaltet?",["Der Neutralleiter","Der Außenleiter L","Der Schutzleiter","Beide, L und N"],1,"Immer den Außenleiter schalten, damit die Lampe im ausgeschalteten Zustand spannungsfrei ist."],
+[7,"Warum darf der Schalter nicht im Neutralleiter liegen?",["Die Lampe stünde auch ausgeschaltet unter Spannung","Die Lampe würde nicht leuchten","Der RCD würde auslösen","Der Zähler würde falsch messen"],0,"Beim Lampenwechsel könnte man dann einen Schlag bekommen."],
+[7,"Wie viele Anschlussklemmen hat ein Wechselschalter?",["2","3","4","5"],1,"Einen Hauptanschluss und zwei für die korrespondierenden Leiter."],
+[7,"Was zeigt ein Kontrollschalter an?",["Dass der geschaltete Verbraucher eingeschaltet ist","Ob der RCD ausgelöst hat","Die Uhrzeit","Den Stromverbrauch"],0,"Typisch für Keller oder Dachboden: Die Leuchte im Schalter zeigt, dass dort das Licht an ist."],
+[7,"Welche Anschlüsse hat ein Bewegungsmelder meist?",["L, N und den geschalteten Ausgang zur Lampe","Nur L und N","Nur zwei Drähte wie ein Schalter","L1, L2, L3"],0,"Der Melder braucht L und N für seine Elektronik und schaltet über den Ausgang die Leuchte."],
+[7,"Welchen Dimmer wählen Sie für elektronische Trafos und viele LED-Leuchtmittel?",["Phasenanschnitt-Dimmer","Phasenabschnitt-Dimmer","Drehschalter","Stromstoßschalter"],1,"Phasenabschnitt passt zu kapazitiven Lasten, Phasenanschnitt zu induktiven (konventionelle Trafos)."],
+[7,"Wie viele Adern brauchen Sie zwischen zwei Wechselschaltern (mit Schutzleiter)?",["2","3","4","5"],1,"Zwei korrespondierende Leiter plus PE, also z. B. NYM-J 3×1,5."],
+[7,"Was ist der „Schaltdraht“?",["Die Leitung vom Schalter zur Lampe","Der Neutralleiter","Die Zuleitung vom LS","Der Schutzleiter"],0,"Über den Schaltdraht bekommt die Lampe den geschalteten Außenleiter."],
+[7,"Warum braucht eine Treppenhausbeleuchtung meist eine Zeitschaltung?",["Damit das Licht automatisch ausgeht und Energie gespart wird","Weil Taster sonst nicht funktionieren","Weil es so heller ist","Damit der RCD nicht auslöst"],0,"Das Licht brennt nur so lange, wie man zum Durchgehen braucht."],
+[8,"Was gehört zum Besichtigen bei der Erstprüfung?",["Richtige Auswahl der Betriebsmittel, Beschriftung, Schutz gegen direktes Berühren","Nur die Isolationsmessung","Nur das Ablesen des Zählers","Die Messung der Schleifenimpedanz"],0,"Besichtigen heißt prüfen ohne Messgerät: Ist alles richtig ausgewählt, montiert, gekennzeichnet und unbeschädigt?"],
+[8,"Was ist mit „Erproben“ gemeint?",["Funktionsprüfung, z. B. RCD-Prüftaste, Schalter, Drehfeld","Messen des Isolationswiderstands","Abnahme durch den Netzbetreiber","Probebetrieb über eine Woche"],0,"Beim Erproben prüft man, ob Schutz- und Schalteinrichtungen funktionieren."],
+[8,"Was prüfen Sie mit der Schleifenimpedanzmessung?",["Ob der LS bei einem Körperschluss rechtzeitig abschaltet","Ob der RCD richtig beschriftet ist","Den Isolationswiderstand","Die Drehrichtung"],0,"Aus Z_s ergibt sich der Kurzschlussstrom und damit, ob der LS schnell genug auslöst."],
+[8,"Sie messen Z_s = 0,5 Ω bei 230 V. Wie groß ist der Kurzschlussstrom etwa?",["115 A","230 A","460 A","1 150 A"],2,"I_k = U_0 / Z_s = 230 V / 0,5 Ω = 460 A."],
+[8,"Reichen 460 A Kurzschlussstrom aus, damit ein B16 sofort auslöst?",["Nein, er braucht über 1 000 A","Ja, er braucht höchstens 80 A","Nein, B16 löst nie sofort aus","Nur mit RCD"],1,"B16 löst spätestens bei 5 · 16 A = 80 A sofort aus. 460 A sind deutlich mehr."],
+[8,"Bei der RCD-Prüfung (I_Δn = 30 mA) messen Sie U_B = 3 V. Wie groß ist der Erdungswiderstand?",["10 Ω","100 Ω","1 000 Ω","0,1 Ω"],1,"R_A = U_B / I_Δn = 3 V / 0,03 A = 100 Ω."],
+[8,"Sie messen in einer 230/400-V-Anlage einen Isolationswiderstand von 0,8 MΩ. Wie bewerten Sie das?",["In Ordnung","Nicht in Ordnung, der Grenzwert ist 1 MΩ","In Ordnung, solange es über 0,5 MΩ ist","Nicht messbar"],1,"Bei 500 V Messspannung sind mindestens 1 MΩ gefordert. Den Fehler eingrenzen und beheben."],
+[8,"Zwischen welchen Leitern messen Sie den Isolationswiderstand?",["Zwischen den aktiven Leitern und dem Schutzleiter","Nur zwischen zwei Steckdosen","Zwischen PE und Erde","Nur zwischen L und N bei eingeschalteten Geräten"],0,"Gemessen wird z. B. L–PE und N–PE, aktive Leiter dürfen dazu verbunden werden."],
+[8,"Was machen Sie vor der Isolationsmessung mit einem Überspannungsschutz im Verteiler?",["Abklemmen bzw. trennen","Nichts","Überbrücken","Kurzschließen"],0,"Der Überspannungsschutz würde die Messung verfälschen oder beschädigt werden."],
+[8,"Wann ist eine Erstprüfung nach VDE 0100-600 nötig?",["Vor der ersten Inbetriebnahme und nach Erweiterung oder Änderung","Nur alle 10 Jahre","Nur wenn der Kunde es will","Nur bei Gewerbe"],0,"Jede neue, erweiterte oder geänderte Anlage wird vor der Inbetriebnahme geprüft."],
+[8,"Mit welchen Messgeräten führen Sie die Erstprüfung durch?",["Mit Geräten nach DIN EN 61557","Mit einem einfachen Durchgangsprüfer","Mit einem einpoligen Spannungsprüfer","Mit dem Stromzähler"],0,"Die Norm DIN EN 61557 legt fest, was Prüfgeräte für Schutzmaßnahmen können müssen."],
+[8,"Wer unterschreibt das Prüfprotokoll?",["Die Elektrofachkraft, die geprüft hat","Der Kunde allein","Der Netzbetreiber","Niemand"],0,"Die prüfende Elektrofachkraft bestätigt die Prüfung mit ihrer Unterschrift."],
+[9,"Warum testen Sie den Spannungsprüfer vor und nach dem Feststellen der Spannungsfreiheit?",["Um sicherzugehen, dass er funktioniert","Damit er sich kalibriert","Weil die Batterie sonst leer wird","Das ist nicht nötig"],0,"Ein defekter Prüfer würde fälschlich „spannungsfrei“ anzeigen."],
+[9,"Wie sichern Sie eine Anlage gegen Wiedereinschalten?",["LS ausschalten, mit Sperrelement abschließen und Verbotsschild anbringen","Nur den Kunden bitten, nichts anzufassen","LS ausschalten genügt","Den RCD auslösen"],0,"Sperre und Schild „Nicht schalten – es wird gearbeitet“, Schmelzsicherungen herausnehmen und mitnehmen."],
+[9,"Wer darf unter Spannung arbeiten?",["Jeder Azubi","Nur speziell ausgebildete Elektrofachkräfte unter festgelegten Bedingungen","Jeder mit isoliertem Werkzeug","Niemand, das ist immer verboten"],1,"Arbeiten unter Spannung sind die Ausnahme und brauchen besondere Ausbildung und Ausrüstung."],
+[9,"Was ist eine elektrotechnisch unterwiesene Person?",["Eine Person, die für bestimmte Aufgaben unterwiesen wurde und die Gefahren kennt","Ein Elektromeister","Jeder Kunde","Ein Lehrer"],0,"Sie darf nur festgelegte Tätigkeiten unter Leitung und Aufsicht einer Elektrofachkraft ausführen."],
+[9,"Ein Kollege hängt an einem spannungsführenden Teil. Was tun Sie zuerst?",["Den Stromkreis unterbrechen, ohne sich selbst zu gefährden","Ihn sofort mit der Hand wegziehen","Den Notarzt rufen und warten","Ihn mit Wasser abkühlen"],0,"Eigenschutz zuerst: abschalten oder mit isolierendem Gegenstand trennen, dann Erste Hilfe und Notruf."],
+[9,"Nach einem Stromunfall fühlt sich der Kollege gut. Was ist richtig?",["Er soll trotzdem zum Arzt, Herzrhythmusstörungen können später auftreten","Er kann weiterarbeiten","Er soll sich hinlegen und schlafen","Er braucht nur ein Pflaster"],0,"Nach jedem Stromunfall ärztliche Untersuchung, auch ohne Beschwerden."],
+[9,"Bis zu welcher Spannung spricht man bei Wechselspannung von Kleinspannung?",["12 V","25 V","50 V","120 V"],2,"Kleinspannung: bis 50 V AC bzw. 120 V DC."],
+[9,"Woran erkennen Sie Werkzeug für Arbeiten bis 1 000 V?",["Am Doppeldreieck mit „1000 V“","An der roten Farbe","Am CE-Zeichen allein","An der Länge"],0,"VDE-Werkzeug trägt das Doppeldreieck und die Angabe 1000 V."],
+[9,"Wann müssen Sie benachbarte Teile abdecken oder abschranken?",["Wenn in der Nähe Teile unter Spannung bleiben","Nie","Nur bei Regen","Nur im IT-System"],0,"Das ist die 5. Sicherheitsregel: Schutz vor zufälligem Berühren benachbarter aktiver Teile."],
+[10,"Der RCD löst sofort beim Einschalten aus. Wie gehen Sie vor?",["Stromkreise einzeln abschalten bzw. Verbraucher trennen und den Fehler eingrenzen","Den RCD überbrücken","Einen RCD mit 300 mA einbauen","Den RCD sofort tauschen"],0,"Durch Eingrenzen findet man den Stromkreis, danach hilft die Isolationsmessung."],
+[10,"Ein LS löst sofort aus, sobald ein bestimmtes Gerät eingeschaltet wird. Was ist wahrscheinlich?",["Kurzschluss im Gerät oder in seiner Zuleitung","Überlast der Hauptleitung","Defekter RCD","Zu niedrige Netzspannung"],0,"Sofortiges Auslösen deutet auf einen Kurzschluss hin."],
+[10,"Ein LS löst erst nach einiger Zeit aus. Was ist die wahrscheinliche Ursache?",["Überlast","Kurzschluss","Fehlerstrom","Unterbrochener Schutzleiter"],0,"Der thermische Auslöser reagiert verzögert auf Überlast, z. B. zu viele Geräte an einem Stromkreis."],
+[10,"Eine Steckdose ist ohne Spannung, der LS ist eingeschaltet. Was prüfen Sie zuerst?",["Ob am Abgang des LS Spannung anliegt","Den Isolationswiderstand","Den Stromzähler","Das Drehfeld"],0,"Systematisch vom Verteiler zur Steckdose: erst den Abgang, dann Klemmstellen und Leitung."],
+[10,"An einer Steckdose messen Sie L–PE = 230 V, aber L–N = 0 V. Was ist der Fehler?",["Der Neutralleiter ist unterbrochen","Der Schutzleiter ist unterbrochen","Alles in Ordnung","Der Außenleiter fehlt"],0,"L ist da und PE ist da. Fehlt die Spannung gegen N, ist der N unterbrochen."],
+[10,"Sie messen an einer Steckdose N–PE = 230 V. Was liegt vor?",["Außenleiter und Neutralleiter sind vertauscht oder N führt Spannung","Alles in Ordnung","Der Schutzleiter fehlt","Der LS ist aus"],0,"Zwischen N und PE darf praktisch keine Spannung anliegen."],
+[10,"Eine Klemme im Verteiler ist braun verfärbt. Was ist die Ursache?",["Zu hoher Übergangswiderstand durch lockere Klemmung","Normale Alterung ohne Bedeutung","Zu niedrige Spannung","Der RCD ist zu empfindlich"],0,"Eine lockere Klemme erwärmt sich stark und kann einen Brand auslösen. Klemme und Leiter erneuern."],
+[10,"Hinter einem RCD haben N und PE eine Verbindung. Was passiert?",["Der RCD löst aus, weil ein Teil des Stroms über PE zurückfließt","Nichts","Der LS löst aus","Die Lampe wird heller"],0,"Der Strom auf N und PE teilt sich auf. Der RCD sieht eine Differenz und löst aus."],
+[10,"Ein Drehstrommotor brummt, läuft aber nicht an. Was ist eine typische Ursache?",["Ein Außenleiter fehlt (Phasenausfall)","Der Motor ist zu klein","Die Drehrichtung ist falsch","Der N fehlt"],0,"Mit nur zwei Außenleitern entsteht kein Drehfeld, der Motor brummt und läuft nicht an."],
+[10,"Ein Drehstrommotor läuft in die falsche Richtung. Was tun Sie?",["Zwei Außenleiter tauschen","N und PE tauschen","Alle drei Außenleiter tauschen","Den Motor im Stern anschließen"],0,"Tauscht man zwei Außenleiter, dreht das Drehfeld und damit der Motor um."],
+[10,"Wie finden Sie einen Isolationsfehler in einem Stromkreis am schnellsten?",["Leitung abschnittsweise trennen und den Isolationswiderstand messen","Raten","Den RCD tauschen","Den LS vergrößern"],0,"Durch Auftrennen an Abzweigdosen grenzt man den fehlerhaften Abschnitt ein."],
+[10,"Eine Leuchte flackert und an der Klemme riecht es verbrannt. Was ist wahrscheinlich?",["Ein Wackelkontakt mit hohem Übergangswiderstand","Eine zu helle Lampe","Ein Fehler im Stromzähler","Eine Überspannung im Netz"],0,"Schlechte Kontakte erwärmen sich und können schmoren. Sofort abschalten und instand setzen."],
+[11,"Wie schalten Sie einen Strommesser?",["In Reihe zum Verbraucher","Parallel zum Verbraucher","Zwischen L und PE","Gar nicht, nur mit Zange"],0,"Der Strom muss durch das Messgerät fließen."],
+[11,"Wie schalten Sie einen Spannungsmesser?",["In Reihe","Parallel zum Verbraucher bzw. zur Messstelle","Nur gegen Erde","Über einen Widerstand"],1,"Die Spannung wird zwischen zwei Punkten gemessen, also parallel."],
+[11,"Warum hat ein Strommesser einen sehr kleinen Innenwiderstand?",["Damit er den Strom im Stromkreis kaum beeinflusst","Damit er schneller misst","Damit er weniger kostet","Damit er Spannung messen kann"],0,"Ein großer Innenwiderstand würde den Strom verringern und das Ergebnis verfälschen."],
+[11,"Warum hat ein Spannungsmesser einen sehr großen Innenwiderstand?",["Damit kaum Strom durch ihn fließt und die Messung nicht verfälscht wird","Damit er nicht kaputtgeht","Weil er in Reihe geschaltet wird","Damit er Strom messen kann"],0,"Er soll die Schaltung möglichst nicht belasten."],
+[11,"Unter welcher Bedingung dürfen Sie einen Widerstand messen?",["Nur im spannungsfreien Zustand","Nur unter Spannung","Nur bei 230 V","Nur mit Stromzange"],0,"Fremdspannung verfälscht die Messung und kann das Messgerät beschädigen."],
+[11,"Welchen Vorteil hat eine Stromzange?",["Man misst den Strom, ohne den Stromkreis aufzutrennen","Sie misst nur Gleichstrom","Sie ersetzt den Isolationsmesser","Sie misst Widerstände"],0,"Die Zange umfasst den Leiter und misst über das Magnetfeld."],
+[11,"Sie legen die Stromzange um eine komplette NYM-Leitung (L und N). Was zeigt sie an, wenn kein Fehler vorliegt?",["Etwa 0 A","Den doppelten Strom","Den normalen Laststrom","230 V"],0,"Hin- und Rückstrom heben sich auf. So kann man auch Fehlerströme suchen."],
+[11,"Welche Messkategorie braucht ein Messgerät für Messungen am Hausanschluss?",["CAT I","CAT II","CAT III","CAT IV"],3,"CAT IV = Ursprung der Installation (Hausanschluss, Zähler), CAT III = Verteilung und feste Installation."],
+[11,"Womit stellen Sie die Spannungsfreiheit fest?",["Mit einem zweipoligen Spannungsprüfer","Mit einem Multimeter im Ohm-Bereich","Mit einem einpoligen Phasenprüfer","Mit der Stromzange"],0,"Der zweipolige Spannungsprüfer ist dafür vorgesehen und eindeutig."],
+[11,"Was bedeutet „True RMS“ auf einem Multimeter?",["Es misst den echten Effektivwert auch bei nicht sinusförmigen Größen","Es misst nur Gleichspannung","Es misst besonders schnell","Es misst den Scheitelwert"],0,"Bei Strömen von Netzteilen oder LED-Treibern zeigen einfache Geräte sonst falsche Werte."],
+[11,"Was stellen Sie am Multimeter ein, wenn Sie die Höhe einer Spannung nicht kennen?",["Den größten Messbereich oder Auto-Range","Den kleinsten Messbereich","Den Ohm-Bereich","Den Strombereich"],0,"So schützt man das Gerät vor Überlast."],
+[12,"Was übergeben Sie dem Kunden nach der Fertigstellung?",["Prüfprotokoll, Pläne, Bedienungsanleitungen und eine Einweisung","Nur die Rechnung","Nichts","Nur die Schlüssel"],0,"Der Kunde braucht die Unterlagen für den sicheren Betrieb und spätere Arbeiten."],
+[12,"Ein Kunde möchte eine neue Steckdose selbst anschließen. Was sagen Sie?",["Arbeiten an der Anlage gehören in die Hand einer Elektrofachkraft","Das ist kein Problem","Nur mit Handschuhen","Nur wenn der RCD aus ist"],0,"Laien fehlen Wissen und Prüfmittel. Fehler können zu Bränden oder Stromunfällen führen."],
+[12,"Wer darf eine neue Anlage an das Netz anschließen lassen?",["Ein im Installateurverzeichnis des Netzbetreibers eingetragener Betrieb","Jeder Elektriker","Der Hauseigentümer","Der Schornsteinfeger"],0,"Nur eingetragene Betriebe dürfen am Netz arbeiten und die Inbetriebsetzung beantragen."],
+[12,"Welcher Plan zeigt eine Anlage einpolig und vereinfacht?",["Übersichtsschaltplan","Stromlaufplan in aufgelöster Darstellung","Installationsplan","Klemmenplan"],0,"Der Übersichtsschaltplan stellt die Anlage einpolig dar, der Stromlaufplan zeigt alle Leiter."],
+[12,"Was zeigt ein Installationsplan?",["Die Lage von Schaltern, Steckdosen und Leuchten im Grundriss","Die Innenschaltung des RCD","Die Stromrechnung","Den Zählerstand"],0,"Er zeigt mit Symbolen im Grundriss, wo welche Betriebsmittel sitzen."],
+[12,"Was gehört auf die Beschriftung im Verteiler?",["Stromkreisnummer und Raum bzw. Verbraucher","Nur der Firmenname","Der Preis","Die Kabelfarbe"],0,"So findet jeder sofort den richtigen LS."],
+[12,"Ein Kunde sagt: „Der FI fliegt ständig, können Sie ihn nicht einfach überbrücken?“ Was antworten Sie?",["Nein, der RCD zeigt einen Fehler an, der gesucht und behoben werden muss","Ja, kein Problem","Ja, aber nur nachts","Ich baue einen mit 1 A ein"],0,"Ein RCD zu überbrücken ist lebensgefährlich. Ursache ist meist ein defektes Gerät oder ein Isolationsfehler."],
+[12,"Was steht am Anfang jedes Arbeitsauftrags?",["Auftrag klären, Arbeiten planen und Material zusammenstellen","Sofort anfangen zu bohren","Die Rechnung schreiben","Die Anlage einschalten"],0,"Eine gute Planung vermeidet Fehler und Nacharbeit."],
+[12,"Warum weisen Sie den Kunden in die Anlage ein?",["Damit er sie sicher bedienen kann, z. B. die RCD-Prüftaste","Damit er die Anlage selbst repariert","Weil es Zeit kostet","Das ist nicht üblich"],0,"Der Kunde soll wissen, wie er Störungen erkennt und was er selbst tun darf."],
+[12,"Was beantragen Sie beim Netzbetreiber, bevor eine neue Kundenanlage ans Netz geht?",["Die Inbetriebsetzung bzw. den Zählersetzauftrag","Eine Baugenehmigung","Eine Gewerbeanmeldung","Nichts"],0,"Der Netzbetreiber setzt den Zähler und nimmt die Anlage in Betrieb."],
+[13,"Wozu dient die Selbsthaltung bei einer Schützschaltung?",["Das Schütz bleibt nach Loslassen des Ein-Tasters angezogen","Das Schütz fällt sofort wieder ab","Der Motor dreht sich rückwärts","Der Motor wird gebremst"],0,"Ein Hilfsschließer des Schützes überbrückt den Ein-Taster."],
+[13,"Wie wird der Selbsthaltekontakt geschaltet?",["Parallel zum Ein-Taster","In Reihe zum Aus-Taster","Parallel zur Schützspule","In Reihe zum Motor"],0,"Der Schließer 13–14 liegt parallel zum Ein-Taster."],
+[13,"Wie wird der Aus-Taster geschaltet?",["Als Öffner in Reihe vor Ein-Taster und Selbsthaltung","Als Schließer parallel","Direkt an der Spule A2","Gar nicht"],0,"Drückt man den Öffner, wird der Steuerstromkreis unterbrochen und das Schütz fällt ab."],
+[13,"Was bedeuten die Kontaktbezeichnungen 13–14 an einem Schütz?",["Hilfsschließer","Hilfsöffner","Spulenanschluss","Hauptkontakt"],0,"Endziffern 3–4 = Schließer, 1–2 = Öffner."],
+[13,"Was sind A1 und A2 an einem Schütz?",["Die Anschlüsse der Spule","Hauptkontakte","Hilfsöffner","Motoranschlüsse"],0,"An A1 und A2 liegt die Steuerspannung für die Spule."],
+[13,"Warum werden die Schütze bei einer Wendeschaltung gegeneinander verriegelt?",["Damit nie beide gleichzeitig anziehen, sonst gibt es einen Kurzschluss","Damit der Motor schneller wird","Damit Strom gespart wird","Weil es Vorschrift für Licht ist"],0,"Beide Schütze zusammen würden zwei Außenleiter kurzschließen."],
+[13,"Wozu dient der Stern-Dreieck-Anlauf?",["Er verringert den Anlaufstrom","Er erhöht die Drehzahl","Er ändert die Drehrichtung","Er bremst den Motor"],0,"Im Stern liegt weniger Spannung an jeder Wicklung, der Anlaufstrom sinkt auf etwa ein Drittel."],
+[13,"Auf dem Typenschild steht 400/690 V. Wie schalten Sie den Motor am 400-V-Netz?",["Im Stern","Im Dreieck","Egal","Gar nicht, er passt nicht"],1,"Die kleinere Spannung (400 V) gilt für Dreieck. Am 400-V-Netz also Dreieck."],
+[13,"Auf dem Typenschild steht 230/400 V. Wie schalten Sie den Motor am 400-V-Netz?",["Im Stern","Im Dreieck","Egal","Nur mit Frequenzumrichter"],0,"Die größere Spannung (400 V) gilt für Stern. Im Dreieck würde jede Wicklung 400 V statt 230 V bekommen."],
+[13,"Wie setzen Sie die Brücken am Klemmbrett für eine Sternschaltung?",["U2, V2 und W2 miteinander verbinden","U1 mit U2, V1 mit V2, W1 mit W2","U1 mit W2, V1 mit U2, W1 mit V2","Gar keine Brücken"],0,"Im Stern werden die Wicklungsenden U2, V2, W2 zum Sternpunkt verbunden."],
+[13,"Wie groß ist der Anlaufstrom eines Drehstrom-Asynchronmotors bei Direktanlauf etwa?",["So groß wie der Nennstrom","Etwa das 2-Fache","Etwa das 5- bis 8-Fache","Etwa das 50-Fache"],2,"Beim Direktanlauf zieht der Motor kurz ein Vielfaches des Nennstroms."],
+[13,"Wovor schützt ein Motorschutzrelais (Bimetall)?",["Vor Überlast der Motorwicklung","Vor Kurzschluss im Netz","Vor Blitzeinschlag","Vor Fehlerströmen gegen Erde"],0,"Es wird auf den Motornennstrom eingestellt und öffnet bei Überlast einen Hilfskontakt im Steuerstromkreis."]
+];
+const S="lernapp-eeg11b";
+const M=(t,x)=>t===-1||(t===-2?x>=5:x===t);
+let st={};try{st=JSON.parse(localStorage.getItem(S))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(S,JSON.stringify(st))}catch(e){}};
+st.p=st.p||0;if(st.v!==3){st.seen=[];st.v=3}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('qThema').innerHTML='<option value="-1">Alle Themen</option><option value="-2">GP1 komplett</option>'+T.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
+let queue=[],cur=-1,ses=null,answered=false;
+function newSes(){ses={n:0,r:0,pts:0,sr:0,wrong:[]};$('qGive').hidden=false;next()}
+function fill(){const t=+$('qThema').value;const pool=Q.map((q,i)=>i).filter(i=>M(t,Q[i][0]));let fresh=pool.filter(i=>!st.seen.includes(i));if(!fresh.length){st.seen=st.seen.filter(i=>!pool.includes(i));fresh=pool}queue=shuf(fresh)}
+function next(){if(!queue.length)fill();cur=queue.shift();st.seen.push(cur);save();answered=false;show()}
+function show(){const q=Q[cur];$('qInfo').textContent=`Frage ${ses.n+1} · ${T[q[0]]}`;const ord=shuf([0,1,2,3]);
+$('qBox').innerHTML=`<div class="qq">${esc(q[1])}</div><div class="opts">${ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[2][i])}</button>`).join('')}</div><div id="qExp"></div>`;
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const i=+b.dataset.i,ok=i===q[3];ses.n++;
+if(ok){ses.r++;ses.sr++;ses.pts+=10+Math.min((ses.sr-1)*2,10)}else{ses.sr=0;ses.wrong.push(cur)}
+document.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.i===q[3])x.classList.add('r');else if(x===b)x.classList.add('f')});
+$('qExp').innerHTML=`<div class="exp"><b>${ok?'Richtig.':'Falsch.'}</b> ${esc(q[4])}</div><button class="next" id="qNext">Nächste Frage</button>`;$('qNext').onclick=next})}
+function give(){if(!ses.n){$('qInfo').textContent='Beantworte mindestens eine Frage, bevor du beendest.';return}
+const p=Math.round(ses.r/ses.n*100);let bonus=ses.r===ses.n&&ses.n>=10?50:0;const won=ses.pts+bonus;const before=Math.floor(st.p/100);st.p+=won;st.best=Math.max(st.best||0,p);save();const l=Math.floor(st.p/100);
+$('qGive').hidden=true;$('qInfo').textContent='Ergebnis';
+$('qBox').innerHTML=`<div class="score">${p} %</div><p class="small">${ses.r} von ${ses.n} Fragen richtig</p>
+<div class="res"><div><span class="small">Punkte diese Runde</span><b>+${won}</b>${bonus?'<span class="small">inkl. 50 fehlerfrei</span>':''}</div><div><span class="small">Punkte gesamt</span><b>${st.p}</b></div><div><span class="small">Stufe</span><b>${l+1}</b>${l>before?'<span class="small">aufgestiegen</span>':''}</div><div><span class="small">bis Stufe ${l+2}</span><b>${100-st.p%100}</b></div></div>
+${ses.wrong.length?`<h2 style="font-size:20px;margin-top:20px">Falsch beantwortet</h2><div class="wrong">${ses.wrong.map(i=>`<div>${esc(Q[i][1])}<br><b>${esc(Q[i][2][Q[i][3]])}</b></div>`).join('')}</div>`:''}
+<button class="next" id="qAgain">Neue Runde starten</button>`;$('qAgain').onclick=newSes}
+$('qGive').onclick=give;
+$('qThema').onchange=()=>{fill();if(!answered)next()};
+newSes();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{}))</script>
+</body>
+</html>
